@@ -1,0 +1,50 @@
+name: Entrenar clasificador
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Clasificador_Imagenes.ipynb"
+      - ".github/workflows/entrenar.yml"
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install "tensorflow-cpu==2.16.2" "numpy<2" matplotlib pillow requests scikit-learn nbformat nbclient ipykernel
+      - name: Preparar notebook para ejecución automática
+        run: |
+          python - <<'PY'
+          import nbformat
+          p = "Clasificador_Imagenes.ipynb"
+          nb = nbformat.read(p, as_version=4)
+          for cell in nb.cells:
+              if cell.cell_type == "code" and "from google.colab import files" in cell.source:
+                  cell.source = 'print("Prueba interactiva omitida en GitHub Actions; se puede ejecutar en Colab para subir cinco fotos nuevas.")'
+              if cell.cell_type == "code" and 'files.download("resultados_clasificador.zip")' in cell.source:
+                  cell.source = cell.source.replace('files.download("resultados_clasificador.zip")', 'print("ZIP generado: resultados_clasificador.zip")')
+          nbformat.write(nb, p)
+          PY
+      - name: Ejecutar entrenamiento y evaluación
+        run: |
+          jupyter nbconvert --to notebook --execute Clasificador_Imagenes.ipynb --output Clasificador_Imagenes_ejecutado.ipynb --ExecutePreprocessor.timeout=5400
+      - name: Reunir resultados
+        run: |
+          mkdir -p entrega
+          cp Clasificador_Imagenes_ejecutado.ipynb entrega/
+          cp clasificador_objetos.keras grafica_entrenamiento.png matriz_confusion.png creditos_dataset.csv resultados_clasificador.zip entrega/
+          cp README.md entrega/README_ejecucion.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resultados-clasificador
+          path: entrega/
+          retention-days: 30
