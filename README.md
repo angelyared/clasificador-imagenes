@@ -20,6 +20,10 @@ El conjunto se obtuvo de Wikimedia Commons. Las fuentes, autoría y licencias re
 
 ## Ejecutar en Google Colab
 
+[**Abrir el notebook directamente en Google Colab**](https://colab.research.google.com/github/angelyared/clasificador-imagenes/blob/main/Clasificador_Imagenes.ipynb)
+
+El notebook incluye una prueba automática con cinco imágenes externas nuevas y genera `predicciones_cinco_imagenes.csv`. También conserva una celda opcional para subir cinco fotografías manualmente desde Colab.
+
 1. Abrir `Clasificador_Imagenes.ipynb` en Google Colab.
 2. Ejecutar las celdas en orden.
 3. Revisar la cuadrícula del dataset y las métricas.
